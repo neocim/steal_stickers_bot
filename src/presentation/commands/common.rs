@@ -7,7 +7,8 @@ use telers::{
     event::{EventReturn, telegram::HandlerResult},
     methods::{AddStickerToSet, GetStickerSet, SendMessage},
     types::{
-        InputFile, InputSticker, KeyboardButton, ReplyKeyboardMarkup, ReplyParameters, Sticker,
+        InputFile, InputSticker, KeyboardButton, ReplyKeyboardMarkup, ReplyKeyboardRemove,
+        ReplyParameters, Sticker,
     },
 };
 
@@ -204,4 +205,18 @@ pub fn yes_no_keyboard_markup() -> ReplyKeyboardMarkup {
     ReplyKeyboardMarkup::new(buttons)
         .one_time_keyboard(true)
         .resize_keyboard(true)
+}
+
+pub async fn send_text_and_remove_keyboard<T>(bot: &Bot, message_id: i64, text: T) -> HandlerResult
+where
+    Box<str>: From<T>,
+{
+    bot.send(
+        SendMessage::new(message_id, text)
+            .reply_markup(ReplyKeyboardRemove::new(true))
+            .parse_mode(ParseMode::HTML),
+    )
+    .await?;
+
+    Ok(EventReturn::Finish)
 }

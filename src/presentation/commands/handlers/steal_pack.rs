@@ -29,7 +29,7 @@ use crate::{
     presentation::commands::{
         common::{
             AddStickersError, add_stickers, check_set_name, handle_parse_link_error,
-            parse_sticker_set_link, send_detailed_error_msg,
+            parse_sticker_set_link, send_detailed_error_msg, send_text_and_remove_keyboard,
         },
         states::steal_sticker_set::StealStickerSetState,
     },
@@ -319,19 +319,15 @@ pub async fn process_steal_pack_confirmation<S: Storage>(
     let text = if let Some(text) = message.text() {
         text.to_lowercase()
     } else {
-        bot.send(SendMessage::new(
-            message.chat().id(),
-            you_can_steal_at_any_time(),
-        ))
-        .await?;
+        send_text_and_remove_keyboard(&bot, message.chat().id(), you_can_steal_at_any_time())
+            .await?;
 
         fsm.finish().await.map_err(Into::into)?;
         return Ok(EventReturn::Finish);
     };
 
     if text.eq("yes") {
-        bot.send(SendMessage::new(message.chat().id(), now_enter_set_name()))
-            .await?;
+        send_text_and_remove_keyboard(&bot, message.chat().id(), now_enter_set_name()).await?;
 
         fsm.set_state(StealStickerSetState::CreateNewStickerSet)
             .await
@@ -339,11 +335,8 @@ pub async fn process_steal_pack_confirmation<S: Storage>(
 
         return Ok(EventReturn::Finish);
     } else {
-        bot.send(SendMessage::new(
-            message.chat().id(),
-            you_can_steal_at_any_time(),
-        ))
-        .await?;
+        send_text_and_remove_keyboard(&bot, message.chat().id(), you_can_steal_at_any_time())
+            .await?;
 
         fsm.finish().await.map_err(Into::into)?;
     }

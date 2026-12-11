@@ -38,6 +38,7 @@ use crate::{
             common::{
                 AddStickersError, add_stickers, check_set_name, handle_parse_link_error,
                 parse_sticker_set_link, send_default_error_msg, send_detailed_error_msg,
+                send_text_and_remove_keyboard,
             },
             states::add_stickers::AddStickerState,
         },
@@ -508,11 +509,7 @@ pub async fn process_add_stickers_confirmation<S: Storage>(
     let text = if let Some(text) = message.text() {
         text.to_lowercase()
     } else {
-        bot.send(SendMessage::new(
-            message.chat().id(),
-            add_stickers_cancelled(),
-        ))
-        .await?;
+        send_text_and_remove_keyboard(&bot, message.chat().id(), add_stickers_cancelled()).await?;
 
         fsm.finish().await.map_err(Into::into)?;
         return Ok(EventReturn::Finish);
@@ -544,17 +541,9 @@ pub async fn process_add_stickers_confirmation<S: Storage>(
             .await
             .map_err(Into::into)?;
 
-        bot.send(SendMessage::new(
-            message.chat().id(),
-            ask_for_stickers_to_add(),
-        ))
-        .await?;
+        send_text_and_remove_keyboard(&bot, message.chat().id(), ask_for_stickers_to_add()).await?;
     } else {
-        bot.send(SendMessage::new(
-            message.chat().id(),
-            add_stickers_cancelled(),
-        ))
-        .await?;
+        send_text_and_remove_keyboard(&bot, message.chat().id(), add_stickers_cancelled()).await?;
 
         fsm.finish().await.map_err(Into::into)?;
     }
