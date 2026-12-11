@@ -14,7 +14,10 @@ use crate::{
         ask_for_sticker_for_owner, pack_owner_id, sticker_without_pack_for_owner,
     },
     presentation::{
-        commands::{common::send_default_error_msg, states::get_owner::GetOwnerState},
+        commands::{
+            common::{send_default_error_msg, send_text_and_remove_keyboard},
+            states::get_owner::GetOwnerState,
+        },
         telegram_application::get_sticker_set_user_id,
     },
 };
@@ -26,11 +29,7 @@ pub async fn get_owner_handler<S: Storage>(
 ) -> HandlerResult {
     fsm.finish().await.map_err(Into::into)?;
 
-    bot.send(SendMessage::new(
-        message.chat.id(),
-        ask_for_sticker_for_owner(),
-    ))
-    .await?;
+    send_text_and_remove_keyboard(&bot, message.chat.id(), ask_for_sticker_for_owner()).await?;
 
     fsm.set_state(GetOwnerState::GetStickers)
         .await

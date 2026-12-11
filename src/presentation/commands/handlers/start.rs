@@ -7,7 +7,10 @@ use telers::{
     types::{CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message},
 };
 
-use crate::core::helpers::texts::{help_message, start_message};
+use crate::{
+    core::helpers::texts::{help_message, start_message},
+    presentation::commands::common::send_text_and_remove_keyboard,
+};
 
 pub async fn start_handler<S: Storage>(
     bot: Bot,
@@ -68,8 +71,7 @@ pub async fn help_handler<S: Storage>(
 ) -> HandlerResult {
     fsm.finish().await.map_err(Into::into)?;
 
-    bot.send(SendMessage::new(message.chat().id(), help_message()))
-        .await?;
+    send_text_and_remove_keyboard(&bot, message.chat().id(), help_message()).await?;
 
     Ok(EventReturn::Finish)
 }

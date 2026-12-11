@@ -2,9 +2,10 @@ use telers::{
     Bot,
     event::{EventReturn, telegram::HandlerResult},
     fsm::{Context, Storage},
-    methods::SendMessage,
     types::MessageText,
 };
+
+use crate::presentation::commands::common::send_text_and_remove_keyboard;
 
 pub async fn cancel_handler<S: Storage>(
     bot: Bot,
@@ -13,11 +14,7 @@ pub async fn cancel_handler<S: Storage>(
 ) -> HandlerResult {
     fsm.finish().await.map_err(Into::into)?;
 
-    bot.send(SendMessage::new(
-        message.chat.id(),
-        "Last command was cancelled.",
-    ))
-    .await?;
+    send_text_and_remove_keyboard(&bot, message.chat.id(), "Last command was cancelled.").await?;
 
     Ok(EventReturn::Finish)
 }
