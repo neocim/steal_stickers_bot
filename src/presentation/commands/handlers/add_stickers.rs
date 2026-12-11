@@ -86,11 +86,7 @@ where
         .await
         .map_err(Into::into)?;
 
-    bot.send(SendMessage::new(
-        message.chat.id(),
-        ask_stolen_sticker_or_link(),
-    ))
-    .await?;
+    send_text_and_remove_keyboard(&bot, message.chat.id(), ask_stolen_sticker_or_link()).await?;
 
     Ok(EventReturn::Finish)
 }

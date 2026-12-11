@@ -145,7 +145,8 @@ impl PrivateRouterBuilder {
         self.router = self.router.on_message(|observer| {
             observer.registers([
                 Handler::new(process_steal_pack_confirmation::<MemoryStorage>)
-                    .filter(StateFilter::one(StealStickerSetState::DoYouWantToSteal)),
+                    .filter(StateFilter::one(StealStickerSetState::DoYouWantToSteal))
+                    .filter(Command::many(ALL_COMMANDS.iter().map(ToOwned::to_owned)).invert()),
                 Handler::new(steal_sticker_set_handler::<MemoryStorage>)
                     .filter(Command::one(command))
                     .filter(MessageType::one(MessageTypeEnum::Text)),
@@ -181,7 +182,8 @@ impl PrivateRouterBuilder {
         self.router = self.router.on_message(|observer| {
             observer.registers([
                 Handler::new(process_add_stickers_confirmation::<MemoryStorage>)
-                    .filter(StateFilter::one(AddStickerState::ConfirmAddStickers)),
+                    .filter(StateFilter::one(AddStickerState::ConfirmAddStickers))
+                    .filter(Command::many(ALL_COMMANDS.iter().map(ToOwned::to_owned)).invert()),
                 Handler::new(add_stickers_handler::<MemoryStorage, UoWFactory<DB>>)
                     .filter(Command::one(command))
                     .filter(MessageType::one(MessageTypeEnum::Text)),
