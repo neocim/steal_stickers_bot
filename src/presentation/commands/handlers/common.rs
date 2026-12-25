@@ -17,7 +17,7 @@ use crate::{
     },
     presentation::{
         commands::{
-            common::{parse_sticker_set_link, yes_no_keyboard_markup},
+            common::{handle_parse_link_error, parse_sticker_set_link, yes_no_keyboard_markup},
             states::{add_stickers::AddStickerState, steal_sticker_set::StealStickerSetState},
         },
         telegram_application::{errors::Error as TGError, get_sticker_set_user_id},
@@ -43,9 +43,14 @@ pub async fn process_sticker_or_link<S: Storage>(
         if !text.contains(TELEGRAM_STICKER_SET_URL) {
             return Ok(EventReturn::Skip);
         }
+
         match parse_sticker_set_link(&bot, text).await {
             Ok(name) => name.to_string(),
-            Err(_) => return Ok(EventReturn::Skip),
+            Err(error) => {
+                handle_parse_link_error(error, &bot, message.chat().id(), message.message_id())
+                    .await?;
+                return Ok(EventReturn::Finish);
+            }
         }
     };
 
